@@ -28,6 +28,7 @@ const Footer = () => {
         "गॅलरी",
         "उत्पादने",
         "एजन्सी",
+        "शेतभेट बुक करा",
         "संपर्क",
       ],
 
@@ -58,6 +59,7 @@ const Footer = () => {
         "Gallery",
         "Products",
         "Agency",
+        "Book Farm Visit",
         "Contact",
       ],
 
@@ -88,6 +90,7 @@ const Footer = () => {
         "गैलरी",
         "उत्पाद",
         "एजेंसी",
+        "खेत भ्रमण बुक करें",
         "संपर्क",
       ],
 
@@ -122,6 +125,7 @@ const Footer = () => {
     "/gallery",
     "/products",
     "/agency",
+    "/book-farm-visit",
     "/contact",
   ];
 
