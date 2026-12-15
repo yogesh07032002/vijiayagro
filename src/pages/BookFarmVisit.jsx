@@ -1,14 +1,216 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useContext } from "react";
 import {
   User, Phone, MapPin, Sprout, Ruler, Calendar, Clock, Map,
   ArrowRight, CheckCircle2, Tractor, Leaf, LocateFixed, Loader2, ExternalLink,
 } from "lucide-react";
+import { LanguageContext } from "../context/LanguageContext";
+
+const CONTENT = {
+  "en": {
+    "nearby": "Nearby Visit",
+    "fiveTen": "5–10 km",
+    "tenTwenty": "10–20 km",
+    "aboveTwenty": "Above 20 km",
+    "distanceBased": "Distance Based",
+    "name": "Farmer Name",
+    "nameHint": "Enter your full name",
+    "mobile": "Mobile Number",
+    "mobileHint": "10-digit mobile number",
+    "village": "Village / Taluka",
+    "villageHint": "Enter village and taluka",
+    "crop": "Crop Name",
+    "cropHint": "e.g. Sugarcane, Grapes, Onion",
+    "area": "Farm Area (Acres)",
+    "areaHint": "Enter farm area",
+    "secureError": "Current location requires HTTPS and a supported browser. Please paste your farm's Google Maps link instead.",
+    "accuracy": "Current location added (estimated accuracy: {accuracy} m). Please verify the pin before booking.",
+    "denied": "Location permission denied. Allow location access in your browser or paste a Google Maps link.",
+    "unavailable": "Unable to find your current location. Try again outdoors or paste a Google Maps link.",
+    "mobileError": "Please enter a valid 10-digit mobile number.",
+    "mapsError": "Please add a valid Google Maps location link.",
+    "brand": "Vijay Agro Agency",
+    "heroFirst": "Book Your",
+    "heroSecond": "Farm Visit.",
+    "heroDesc": "Get expert agricultural guidance directly at your farm. Share your farm details and choose a preferred visit schedule.",
+    "guidance": "On-farm guidance",
+    "whatsappBooking": "WhatsApp booking",
+    "from": "Farm visit charges from",
+    "depending": "Depending on farm distance",
+    "registration": "Farm Visit Registration",
+    "bookingForm": "Booking Form",
+    "formDesc": "Fill in the required details to request your farm visit.",
+    "farmerDetails": "Farmer & Farm Details",
+    "farmerDesc": "Tell us about yourself and your farm.",
+    "location": "Farm Location",
+    "locationDesc": "At your farm now? Add your current location in one tap.",
+    "finding": "Finding Your Location...",
+    "useLocation": "Use My Current Location",
+    "or": "OR",
+    "mapsLink": "Google Maps Link",
+    "mapsHint": "Paste your farm's Google Maps link",
+    "openMaps": "Open Google Maps",
+    "verify": "Verify Location",
+    "away": "If you are away from your farm, open Google Maps, select your farm pin, and paste its share link here.",
+    "schedule": "Preferred Visit Schedule",
+    "scheduleDesc": "Choose a date and time that works for you.",
+    "date": "Preferred Visit Date",
+    "time": "Preferred Time",
+    "distance": "Farm Distance Category",
+    "distanceTitle": "Farm Distance & Charges",
+    "distanceDesc": "Select your farm distance category.",
+    "estimate": "Estimated Visit Charges",
+    "submit": "Book Farm Visit on WhatsApp",
+    "submitDesc": "WhatsApp will open with your booking details. Send the message to request your visit; our team will confirm the schedule.",
+    "charges": "Farm Visit Charges",
+    "pricing": "Distance-based pricing",
+    "finalCharges": "For distances above 20 km, our team will confirm the final charges before the visit.",
+    "help": "Need Assistance?",
+    "helpDesc": "Have questions about your farm visit? We're here to help.",
+    "contact": "Contact Us",
+    "brandPlace": "Vijay Agro Agency · Natepute",
+    "request": "FARM VISIT BOOKING REQUEST",
+    "requestContact": "Please contact me regarding my farm visit booking.",
+    "thanks": "Thank you!"
+  },
+  "mr": {
+    "nearby": "जवळील शेतभेट",
+    "fiveTen": "5–10 किमी",
+    "tenTwenty": "10–20 किमी",
+    "aboveTwenty": "20 किमीपेक्षा जास्त",
+    "distanceBased": "अंतरानुसार",
+    "name": "शेतकऱ्याचे नाव",
+    "nameHint": "तुमचे पूर्ण नाव लिहा",
+    "mobile": "मोबाईल क्रमांक",
+    "mobileHint": "10 अंकी मोबाईल क्रमांक",
+    "village": "गाव / तालुका",
+    "villageHint": "गाव व तालुका लिहा",
+    "crop": "पिकाचे नाव",
+    "cropHint": "उदा. ऊस, द्राक्षे, कांदा",
+    "area": "शेताचे क्षेत्रफळ (एकर)",
+    "areaHint": "शेताचे क्षेत्रफळ लिहा",
+    "secureError": "सध्याचे लोकेशन मिळवण्यासाठी HTTPS आणि समर्थित ब्राउझर आवश्यक आहे. त्याऐवजी शेताची Google Maps लिंक पेस्ट करा.",
+    "accuracy": "सध्याचे लोकेशन जोडले आहे (अंदाजे अचूकता: {accuracy} मीटर). बुकिंगपूर्वी नकाशावरील ठिकाण तपासा.",
+    "denied": "लोकेशनची परवानगी मिळाली नाही. ब्राउझरमध्ये परवानगी द्या किंवा Google Maps लिंक पेस्ट करा.",
+    "unavailable": "सध्याचे लोकेशन मिळाले नाही. मोकळ्या जागेत पुन्हा प्रयत्न करा किंवा Google Maps लिंक पेस्ट करा.",
+    "mobileError": "कृपया वैध 10 अंकी मोबाईल क्रमांक लिहा.",
+    "mapsError": "कृपया वैध Google Maps लोकेशन लिंक जोडा.",
+    "brand": "विजय अ‍ॅग्रो एजन्सी",
+    "heroFirst": "तुमची शेतभेट",
+    "heroSecond": "आजच बुक करा.",
+    "heroDesc": "तुमच्या शेतावरच तज्ज्ञांचे कृषी मार्गदर्शन मिळवा. शेताची माहिती भरा आणि भेटीसाठी सोयीची तारीख व वेळ निवडा.",
+    "guidance": "शेतावर प्रत्यक्ष मार्गदर्शन",
+    "whatsappBooking": "WhatsApp द्वारे बुकिंग",
+    "from": "शेतभेट शुल्क सुरू",
+    "depending": "शेताच्या अंतरानुसार",
+    "registration": "शेतभेट नोंदणी",
+    "bookingForm": "बुकिंग फॉर्म",
+    "formDesc": "शेतभेटीसाठी आवश्यक माहिती खाली भरा.",
+    "farmerDetails": "शेतकरी व शेताची माहिती",
+    "farmerDesc": "तुमची आणि तुमच्या शेताची माहिती द्या.",
+    "location": "शेताचे लोकेशन",
+    "locationDesc": "आत्ता शेतावर आहात? एका क्लिकमध्ये सध्याचे लोकेशन जोडा.",
+    "finding": "तुमचे लोकेशन शोधत आहोत...",
+    "useLocation": "माझे सध्याचे लोकेशन वापरा",
+    "or": "किंवा",
+    "mapsLink": "Google Maps लिंक",
+    "mapsHint": "तुमच्या शेताची Google Maps लिंक पेस्ट करा",
+    "openMaps": "Google Maps उघडा",
+    "verify": "लोकेशन तपासा",
+    "away": "तुम्ही शेतावर नसाल तर Google Maps उघडा, शेताचे ठिकाण निवडा आणि त्याची शेअर लिंक येथे पेस्ट करा.",
+    "schedule": "भेटीची सोयीची तारीख व वेळ",
+    "scheduleDesc": "तुमच्या सोयीनुसार तारीख आणि वेळ निवडा.",
+    "date": "भेटीची तारीख",
+    "time": "भेटीची वेळ",
+    "distance": "शेताच्या अंतराचा पर्याय",
+    "distanceTitle": "शेताचे अंतर व शुल्क",
+    "distanceDesc": "तुमच्या शेताच्या अंतरानुसार पर्याय निवडा.",
+    "estimate": "अंदाजित शेतभेट शुल्क",
+    "submit": "WhatsApp वर शेतभेट बुक करा",
+    "submitDesc": "तुमच्या बुकिंगच्या माहितीसह WhatsApp उघडेल. शेतभेटीची विनंती पाठवण्यासाठी मेसेज पाठवा. आमची टीम भेटीची तारीख व वेळ निश्चित करेल.",
+    "charges": "शेतभेट शुल्क",
+    "pricing": "अंतरानुसार शुल्क",
+    "finalCharges": "20 किमीपेक्षा जास्त अंतरासाठी आमची टीम शेतभेटीपूर्वी अंतिम शुल्क निश्चित करेल.",
+    "help": "मदत हवी आहे?",
+    "helpDesc": "शेतभेटीबाबत काही प्रश्न आहेत? आम्ही मदतीसाठी तयार आहोत.",
+    "contact": "आमच्याशी संपर्क साधा",
+    "brandPlace": "विजय अ‍ॅग्रो एजन्सी · नातेपुते",
+    "request": "शेतभेट बुकिंग विनंती",
+    "requestContact": "कृपया माझ्या शेतभेट बुकिंगसाठी माझ्याशी संपर्क साधा.",
+    "thanks": "धन्यवाद!"
+  },
+  "hi": {
+    "nearby": "नज़दीकी खेत भ्रमण",
+    "fiveTen": "5–10 किमी",
+    "tenTwenty": "10–20 किमी",
+    "aboveTwenty": "20 किमी से अधिक",
+    "distanceBased": "दूरी के अनुसार",
+    "name": "किसान का नाम",
+    "nameHint": "अपना पूरा नाम लिखें",
+    "mobile": "मोबाइल नंबर",
+    "mobileHint": "10 अंकों का मोबाइल नंबर",
+    "village": "गाँव / तहसील",
+    "villageHint": "गाँव और तहसील लिखें",
+    "crop": "फसल का नाम",
+    "cropHint": "जैसे गन्ना, अंगूर, प्याज",
+    "area": "खेत का क्षेत्रफल (एकड़)",
+    "areaHint": "खेत का क्षेत्रफल लिखें",
+    "secureError": "वर्तमान लोकेशन के लिए HTTPS और समर्थित ब्राउज़र आवश्यक है। इसके बजाय अपने खेत की Google Maps लिंक पेस्ट करें।",
+    "accuracy": "वर्तमान लोकेशन जोड़ दिया गया है (अनुमानित सटीकता: {accuracy} मीटर)। बुकिंग से पहले मैप पर स्थान जाँचें।",
+    "denied": "लोकेशन की अनुमति नहीं मिली। ब्राउज़र में अनुमति दें या Google Maps लिंक पेस्ट करें।",
+    "unavailable": "वर्तमान लोकेशन नहीं मिल पाया। खुले स्थान पर फिर से प्रयास करें या Google Maps लिंक पेस्ट करें।",
+    "mobileError": "कृपया वैध 10 अंकों का मोबाइल नंबर लिखें।",
+    "mapsError": "कृपया वैध Google Maps लोकेशन लिंक जोड़ें।",
+    "brand": "विजय एग्रो एजेंसी",
+    "heroFirst": "अपने खेत का भ्रमण",
+    "heroSecond": "आज ही बुक करें।",
+    "heroDesc": "अपने खेत पर ही विशेषज्ञ कृषि मार्गदर्शन प्राप्त करें। खेत की जानकारी भरें और भ्रमण के लिए सुविधाजनक तारीख व समय चुनें।",
+    "guidance": "खेत पर प्रत्यक्ष मार्गदर्शन",
+    "whatsappBooking": "WhatsApp से बुकिंग",
+    "from": "खेत भ्रमण शुल्क शुरू",
+    "depending": "खेत की दूरी के अनुसार",
+    "registration": "खेत भ्रमण पंजीकरण",
+    "bookingForm": "बुकिंग फॉर्म",
+    "formDesc": "खेत भ्रमण के अनुरोध के लिए आवश्यक जानकारी भरें।",
+    "farmerDetails": "किसान और खेत की जानकारी",
+    "farmerDesc": "अपनी और अपने खेत की जानकारी दें।",
+    "location": "खेत का लोकेशन",
+    "locationDesc": "अभी खेत पर हैं? एक क्लिक में अपना वर्तमान लोकेशन जोड़ें।",
+    "finding": "आपका लोकेशन खोज रहे हैं...",
+    "useLocation": "मेरा वर्तमान लोकेशन उपयोग करें",
+    "or": "या",
+    "mapsLink": "Google Maps लिंक",
+    "mapsHint": "अपने खेत की Google Maps लिंक पेस्ट करें",
+    "openMaps": "Google Maps खोलें",
+    "verify": "लोकेशन जाँचें",
+    "away": "यदि आप खेत पर नहीं हैं, तो Google Maps खोलें, खेत का स्थान चुनें और उसकी शेयर लिंक यहाँ पेस्ट करें।",
+    "schedule": "भ्रमण की सुविधाजनक तारीख और समय",
+    "scheduleDesc": "अपनी सुविधा के अनुसार तारीख और समय चुनें।",
+    "date": "भ्रमण की तारीख",
+    "time": "भ्रमण का समय",
+    "distance": "खेत की दूरी की श्रेणी",
+    "distanceTitle": "खेत की दूरी और शुल्क",
+    "distanceDesc": "अपने खेत की दूरी के अनुसार विकल्प चुनें।",
+    "estimate": "अनुमानित भ्रमण शुल्क",
+    "submit": "WhatsApp पर खेत भ्रमण बुक करें",
+    "submitDesc": "आपकी बुकिंग जानकारी के साथ WhatsApp खुलेगा। खेत भ्रमण का अनुरोध भेजने के लिए संदेश भेजें। हमारी टीम तारीख और समय की पुष्टि करेगी।",
+    "charges": "खेत भ्रमण शुल्क",
+    "pricing": "दूरी के अनुसार शुल्क",
+    "finalCharges": "20 किमी से अधिक दूरी के लिए हमारी टीम भ्रमण से पहले अंतिम शुल्क की पुष्टि करेगी।",
+    "help": "सहायता चाहिए?",
+    "helpDesc": "खेत भ्रमण से जुड़े कोई प्रश्न हैं? हम आपकी मदद के लिए तैयार हैं।",
+    "contact": "हमसे संपर्क करें",
+    "brandPlace": "विजय एग्रो एजेंसी · नातेपुते",
+    "request": "खेत भ्रमण बुकिंग अनुरोध",
+    "requestContact": "कृपया मेरी खेत भ्रमण बुकिंग के संबंध में मुझसे संपर्क करें।",
+    "thanks": "धन्यवाद!"
+  }
+};
 
 const VISIT_OPTIONS = [
-  { value: "Nearby", label: "Nearby Visit", price: "₹300" },
-  { value: "5-10 km", label: "5–10 km", price: "₹500" },
-  { value: "10-20 km", label: "10–20 km", price: "₹700" },
-  { value: "Above 20 km", label: "Above 20 km", price: "Distance Based" },
+  { value: "Nearby", labelKey: "nearby", price: "₹300" },
+  { value: "5-10 km", labelKey: "fiveTen", price: "₹500" },
+  { value: "10-20 km", labelKey: "tenTwenty", price: "₹700" },
+  { value: "Above 20 km", labelKey: "aboveTwenty", priceKey: "distanceBased" },
 ];
 
 const WHATSAPP = "919503921596";
@@ -18,11 +220,11 @@ const initialForm = {
 };
 
 const fields = [
-  { name: "name", label: "Farmer Name", placeholder: "Enter your full name", icon: User, type: "text", autoComplete: "name" },
-  { name: "mobile", label: "Mobile Number", placeholder: "10-digit mobile number", icon: Phone, type: "tel", autoComplete: "tel-national", inputMode: "numeric", maxLength: 10 },
-  { name: "village", label: "Village / Taluka", placeholder: "Enter village and taluka", icon: MapPin, type: "text" },
-  { name: "crop", label: "Crop Name", placeholder: "e.g. Sugarcane, Grapes, Onion", icon: Sprout, type: "text" },
-  { name: "area", label: "Farm Area (Acres)", placeholder: "Enter farm area", icon: Ruler, type: "number", min: "0.1", step: "0.1" },
+  { name: "name", labelKey: "name", placeholderKey: "nameHint", icon: User, type: "text", autoComplete: "name" },
+  { name: "mobile", labelKey: "mobile", placeholderKey: "mobileHint", icon: Phone, type: "tel", autoComplete: "tel-national", inputMode: "numeric", maxLength: 10 },
+  { name: "village", labelKey: "village", placeholderKey: "villageHint", icon: MapPin, type: "text" },
+  { name: "crop", labelKey: "crop", placeholderKey: "cropHint", icon: Sprout, type: "text" },
+  { name: "area", labelKey: "area", placeholderKey: "areaHint", icon: Ruler, type: "number", min: "0.1", step: "0.1" },
 ];
 
 const inputClass = "block w-full min-w-0 min-h-[52px] rounded-xl border border-[#dce5d9] bg-[#f8faf7] pl-11 pr-3 py-3 text-[16px] sm:text-sm text-[#203527] outline-none transition-colors placeholder:text-[#889487] hover:border-[#a5b9a3] focus:bg-white focus:border-[#278249] focus:ring-4 focus:ring-green-600/10";
@@ -63,18 +265,31 @@ function SectionHeading({ number, title, description }) {
 }
 
 const BookFarmVisit = () => {
+  const { language } = useContext(LanguageContext);
+  const activeLanguage = CONTENT[language] ? language : "en";
+  const t = CONTENT[activeLanguage];
+  const visitOptions = VISIT_OPTIONS.map((option) => ({
+    ...option,
+    label: t[option.labelKey],
+    price: option.priceKey ? t[option.priceKey] : option.price,
+  }));
+  const localizedFields = fields.map(({ labelKey, placeholderKey, ...field }) => ({
+    ...field,
+    label: t[labelKey],
+    placeholder: t[placeholderKey],
+  }));
   const [form, setForm] = useState(initialForm);
   const [error, setError] = useState("");
   const [locating, setLocating] = useState(false);
-  const [locationStatus, setLocationStatus] = useState("");
+  const [locationStatus, setLocationStatus] = useState(null);
   const [locationError, setLocationError] = useState("");
   const locationRequest = useRef(0);
 
   const getCurrentLocation = () => {
     setLocationError("");
-    setLocationStatus("");
+    setLocationStatus(null);
     if (!window.isSecureContext || !navigator.geolocation) {
-      setLocationError("Current location requires HTTPS and a supported browser. Please paste your farm's Google Maps link instead.");
+      setLocationError("secureError");
       return;
     }
     const request = ++locationRequest.current;
@@ -85,26 +300,26 @@ const BookFarmVisit = () => {
         const link = `https://www.google.com/maps/search/?api=1&query=${coords.latitude},${coords.longitude}`;
         setForm((prev) => ({ ...prev, location: link }));
         setLocating(false);
-        setLocationStatus(`Current location added (estimated accuracy: ${Math.round(coords.accuracy)} m). Please verify the pin before booking.`);
+        setLocationStatus(Math.round(coords.accuracy));
       },
       (err) => {
         if (request !== locationRequest.current) return;
         setLocating(false);
         setLocationError(err.code === 1
-          ? "Location permission denied. Allow location access in your browser or paste a Google Maps link."
-          : "Unable to find your current location. Try again outdoors or paste a Google Maps link.");
+          ? "denied"
+          : "unavailable");
       },
       { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
     );
   };
-  const selectedVisit = VISIT_OPTIONS.find((option) => option.value === form.distance) || VISIT_OPTIONS[0];
+  const selectedVisit = visitOptions.find((option) => option.value === form.distance) || visitOptions[0];
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     if (name === "location") {
       locationRequest.current += 1;
       setLocating(false);
-      setLocationStatus("");
+      setLocationStatus(null);
       setLocationError("");
     }
     setForm((prev) => ({ ...prev, [name]: name === "mobile" ? value.replace(/\D/g, "").slice(0, 10) : value }));
@@ -114,7 +329,7 @@ const BookFarmVisit = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!/^[6-9]\d{9}$/.test(form.mobile)) {
-      setError("Please enter a valid 10-digit mobile number.");
+      setError("mobileError");
       document.getElementById("farm-mobile")?.focus();
       return;
     }
@@ -127,34 +342,34 @@ const BookFarmVisit = () => {
       ["maps.google.com", "maps.google.co.in"].includes(mapsUrl.hostname) ||
       (["google.com", "www.google.com", "google.co.in", "www.google.co.in"].includes(mapsUrl.hostname) && mapsUrl.pathname.startsWith("/maps"))
     )) {
-      setLocationError("Please add a valid Google Maps location link.");
+      setLocationError("mapsError");
       document.getElementById("farm-location")?.focus();
       return;
     }
 
-    const message = `🌱 *VIJAY AGRO AGENCY*
-*FARM VISIT BOOKING REQUEST*
+    const message = `🌱 *${t.brand}*
+*${t.request}*
 
-👤 Farmer Name: ${form.name}
-📞 Mobile Number: ${form.mobile}
-📍 Village / Taluka: ${form.village}
-🌾 Crop Name: ${form.crop}
-📏 Farm Area: ${form.area} Acres
-🗺️ Farm Location: ${form.location}
-📅 Preferred Date: ${form.date}
-⏰ Preferred Time: ${form.time}
+👤 ${t.name}: ${form.name}
+📞 ${t.mobile}: ${form.mobile}
+📍 ${t.village}: ${form.village}
+🌾 ${t.crop}: ${form.crop}
+📏 ${t.area}: ${form.area}
+🗺️ ${t.location}: ${form.location}
+📅 ${t.date}: ${form.date}
+⏰ ${t.time}: ${form.time}
 
-📍 Distance Category: ${form.distance}
-💰 Visit Charges: ${selectedVisit.price}
+📍 ${t.distance}: ${selectedVisit.label}
+💰 ${t.charges}: ${selectedVisit.price}
 
-Please contact me regarding my farm visit booking.
+${t.requestContact}
 
-Thank you!`;
+${t.thanks}`;
     window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
   };
 
   return (
-    <section className="min-h-screen bg-[#f3f6ef] pb-12 pt-24 sm:pb-16 sm:pt-28" style={{ fontFamily: "Poppins, sans-serif" }}>
+    <section lang={activeLanguage} className="min-h-screen bg-[#f3f6ef] pb-12 pt-24 sm:pb-16 sm:pt-28" style={{ fontFamily: "Poppins, sans-serif" }}>
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
 
         {/* HERO */}
@@ -163,25 +378,25 @@ Thank you!`;
           <div className="relative grid items-center gap-7 p-6 sm:p-10 lg:grid-cols-[1fr_300px] lg:p-12">
             <div>
               <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#ddf4cc] sm:text-xs">
-                <Leaf size={15} aria-hidden="true" /> Vijay Agro Agency
+                <Leaf size={15} aria-hidden="true" /> {t.brand}
               </div>
               <h1 className="max-w-2xl text-[34px] font-bold leading-[1.13] tracking-tight sm:text-5xl lg:text-[56px]">
-                Book Your<br /><span className="text-[#c9e78c]">Farm Visit.</span>
+                {t.heroFirst}<br /><span className="text-[#c9e78c]">{t.heroSecond}</span>
               </h1>
               <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#d6e7d8] sm:text-base">
-                Get expert agricultural guidance directly at your farm. Share your farm details and choose a preferred visit schedule.
+                {t.heroDesc}
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs font-medium text-[#e1efdb] sm:text-sm">
-                <span className="flex items-center gap-2"><CheckCircle2 size={17} className="text-[#c9e78c]" /> On-farm guidance</span>
-                <span className="flex items-center gap-2"><CheckCircle2 size={17} className="text-[#c9e78c]" /> WhatsApp booking</span>
+                <span className="flex items-center gap-2"><CheckCircle2 size={17} className="text-[#c9e78c]" /> {t.guidance}</span>
+                <span className="flex items-center gap-2"><CheckCircle2 size={17} className="text-[#c9e78c]" /> {t.whatsappBooking}</span>
               </div>
             </div>
             <div className="relative flex items-center gap-4 rounded-2xl border border-white/15 bg-white/10 p-4 sm:max-w-[320px] sm:p-5 lg:ml-auto lg:w-full lg:flex-col lg:items-start lg:gap-5 lg:p-6">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#c9e78c] text-[#173c26] lg:h-16 lg:w-16"><Tractor size={30} strokeWidth={1.7} aria-hidden="true" /></div>
               <div>
-                <p className="text-xs font-medium text-[#d6e7d8]">Farm visit charges from</p>
+                <p className="text-xs font-medium text-[#d6e7d8]">{t.from}</p>
                 <p className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">₹300</p>
-                <p className="mt-1 text-xs leading-relaxed text-[#d6e7d8]">Depending on farm distance</p>
+                <p className="mt-1 text-xs leading-relaxed text-[#d6e7d8]">{t.depending}</p>
               </div>
             </div>
           </div>
@@ -191,52 +406,52 @@ Thank you!`;
         <div className="mt-6 grid min-w-0 items-start gap-5 sm:mt-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-7 xl:grid-cols-[minmax(0,1fr)_370px]">
           <main className="min-w-0 overflow-hidden rounded-[24px] border border-[#e0e7dc] bg-white shadow-[0_8px_36px_rgba(24,54,36,0.04)] sm:rounded-[28px]">
             <div className="border-b border-[#e9eee6] px-5 py-6 sm:px-8 sm:py-8">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#39814a]">Farm Visit Registration</p>
-              <h2 className="mt-2 text-[26px] font-bold leading-tight tracking-tight text-[#193827] sm:text-[32px]">Booking Form</h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#68776a]">Fill in the required details to request your farm visit.</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#39814a]">{t.registration}</p>
+              <h2 className="mt-2 text-[26px] font-bold leading-tight tracking-tight text-[#193827] sm:text-[32px]">{t.bookingForm}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-[#68776a]">{t.formDesc}</p>
             </div>
             <form onSubmit={handleSubmit} className="px-5 sm:px-8">
               <div className="py-6 sm:py-8">
-                <SectionHeading number="01" title="Farmer & Farm Details" description="Tell us about yourself and your farm." />
+                <SectionHeading number="01" title={t.farmerDetails} description={t.farmerDesc} />
                 <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2">
-                  {fields.map((field) => <Field key={field.name} field={field} value={form[field.name]} onChange={handleChange} invalid={field.name === "mobile" && Boolean(error)} />)}
+                  {localizedFields.map((field) => <Field key={field.name} field={field} value={form[field.name]} onChange={handleChange} invalid={field.name === "mobile" && Boolean(error)} />)}
                   <div className="min-w-0 sm:col-span-2 rounded-2xl border border-[#dce5d9] bg-[#f7faf4] p-4 sm:p-5">
                     <div className="flex items-start gap-3">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e4efdf] text-[#267443]"><MapPin size={21} /></span>
                       <div>
-                        <h4 className="font-bold text-[#183624]">Farm Location <span className="text-[#b54e40]">*</span></h4>
-                        <p className="mt-1 text-xs leading-relaxed text-[#637468]">At your farm now? Add your current location in one tap.</p>
+                        <h4 className="font-bold text-[#183624]">{t.location} <span className="text-[#b54e40]">*</span></h4>
+                        <p className="mt-1 text-xs leading-relaxed text-[#637468]">{t.locationDesc}</p>
                       </div>
                     </div>
                     <button type="button" disabled={locating} onClick={getCurrentLocation} className="mt-4 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#237544] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#195d34] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-600/25 disabled:cursor-wait disabled:opacity-70">
                       {locating ? <Loader2 size={19} className="animate-spin" /> : <LocateFixed size={19} />}
-                      {locating ? "Finding Your Location..." : "Use My Current Location"}
+                      {locating ? t.finding : t.useLocation}
                     </button>
-                    {locationStatus && <p role="status" className="mt-3 flex items-start gap-2 rounded-xl bg-green-100 p-3 text-xs leading-relaxed text-green-800"><CheckCircle2 size={17} className="shrink-0" />{locationStatus}</p>}
-                    {locationError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-xs leading-relaxed text-red-700">{locationError}</p>}
-                    <div className="my-4 flex items-center gap-3"><span className="h-px flex-1 bg-[#dce5d9]" /><span className="text-xs text-[#637468]">OR</span><span className="h-px flex-1 bg-[#dce5d9]" /></div>
-                    <Field field={{ name: "location", label: "Google Maps Link", placeholder: "Paste your farm's Google Maps link", icon: Map, type: "url" }} value={form.location} onChange={handleChange} />
+                    {locationStatus !== null && <p role="status" className="mt-3 flex items-start gap-2 rounded-xl bg-green-100 p-3 text-xs leading-relaxed text-green-800"><CheckCircle2 size={17} className="shrink-0" />{t.accuracy.replace("{accuracy}", String(locationStatus))}</p>}
+                    {locationError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-xs leading-relaxed text-red-700">{t[locationError]}</p>}
+                    <div className="my-4 flex items-center gap-3"><span className="h-px flex-1 bg-[#dce5d9]" /><span className="text-xs text-[#637468]">{t.or}</span><span className="h-px flex-1 bg-[#dce5d9]" /></div>
+                    <Field field={{ name: "location", label: t.mapsLink, placeholder: t.mapsHint, icon: Map, type: "url" }} value={form.location} onChange={handleChange} />
                     <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
-                      <a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-xs font-semibold text-[#267443] hover:underline"><Map size={15} /> Open Google Maps <ExternalLink size={13} /></a>
-                      {/^https:\/\//i.test(form.location) && <a href={form.location} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-xs font-semibold text-[#267443] hover:underline"><MapPin size={15} /> Verify Location <ExternalLink size={13} /></a>}
+                      <a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-xs font-semibold text-[#267443] hover:underline"><Map size={15} /> {t.openMaps} <ExternalLink size={13} /></a>
+                      {/^https:\/\//i.test(form.location) && <a href={form.location} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-xs font-semibold text-[#267443] hover:underline"><MapPin size={15} /> {t.verify} <ExternalLink size={13} /></a>}
                     </div>
-                    <p className="mt-3 text-xs leading-relaxed text-[#647568]">If you are away from your farm, open Google Maps, select your farm pin, and paste its share link here.</p>
+                    <p className="mt-3 text-xs leading-relaxed text-[#647568]">{t.away}</p>
                   </div>
                 </div>
               </div>
 
               <div className="border-t border-[#e9eee6] py-6 sm:py-8">
-                <SectionHeading number="02" title="Preferred Visit Schedule" description="Choose a date and time that works for you." />
+                <SectionHeading number="02" title={t.schedule} description={t.scheduleDesc} />
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  <Field field={{ name: "date", label: "Preferred Visit Date", type: "date", icon: Calendar, min: localDate() }} value={form.date} onChange={handleChange} />
-                  <Field field={{ name: "time", label: "Preferred Time", type: "time", icon: Clock }} value={form.time} onChange={handleChange} />
+                  <Field field={{ name: "date", label: t.date, type: "date", icon: Calendar, min: localDate() }} value={form.date} onChange={handleChange} />
+                  <Field field={{ name: "time", label: t.time, type: "time", icon: Clock }} value={form.time} onChange={handleChange} />
                 </div>
               </div>
 
-              <fieldset className="min-w-0 border-t border-[#e9eee6] py-6 sm:py-8" aria-label="Farm Distance Category">
-                <SectionHeading number="03" title="Farm Distance & Charges" description="Select your farm distance category." />
+              <fieldset className="min-w-0 border-t border-[#e9eee6] py-6 sm:py-8" aria-label={t.distance}>
+                <SectionHeading number="03" title={t.distanceTitle} description={t.distanceDesc} />
                 <div className="grid grid-cols-2 gap-3">
-                  {VISIT_OPTIONS.map((option) => {
+                  {visitOptions.map((option) => {
                     const active = form.distance === option.value;
                     return (
                       <label key={option.value} className="relative block min-w-0 cursor-pointer">
@@ -257,17 +472,17 @@ Thank you!`;
 
               {/* MOBILE PRICE SUMMARY */}
               <div className="mb-5 flex items-center justify-between gap-4 rounded-xl bg-[#f0f5eb] px-4 py-4 lg:hidden" aria-live="polite">
-                <div><p className="text-xs text-[#607363]">Estimated Visit Charges</p><p className="mt-1 text-sm font-semibold text-[#244631]">{selectedVisit.label}</p></div>
+                <div><p className="text-xs text-[#607363]">{t.estimate}</p><p className="mt-1 text-sm font-semibold text-[#244631]">{selectedVisit.label}</p></div>
                 <p className="text-right text-xl font-bold text-[#1f6638]">{selectedVisit.price}</p>
               </div>
 
-              {error && <p id="farm-error" role="alert" className="mb-4 rounded-xl bg-red-50 p-3 text-sm font-medium text-red-700">{error}</p>}
+              {error && <p id="farm-error" role="alert" className="mb-4 rounded-xl bg-red-50 p-3 text-sm font-medium text-red-700">{t[error]}</p>}
 
               <div className="border-t border-[#e9eee6] pb-6 pt-5 sm:pb-8 sm:pt-6">
                 <button type="submit" className="group flex min-h-[58px] w-full items-center justify-center gap-3 rounded-xl bg-[#237544] px-4 py-4 text-center text-sm font-bold text-white shadow-[0_8px_18px_rgba(35,117,68,0.18)] transition-all hover:bg-[#195d34] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-600/25 active:scale-[0.99] sm:text-base">
-                  <Phone size={19} className="shrink-0" aria-hidden="true" /> Book Farm Visit on WhatsApp <ArrowRight size={19} className="shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  <Phone size={19} className="shrink-0" aria-hidden="true" /> {t.submit} <ArrowRight size={19} className="shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                 </button>
-                <p className="mx-auto mt-3 max-w-md text-center text-xs leading-relaxed text-[#68776a]">WhatsApp will open with your booking details. Send the message to request your visit; our team will confirm the schedule.</p>
+                <p className="mx-auto mt-3 max-w-md text-center text-xs leading-relaxed text-[#68776a]">{t.submitDesc}</p>
               </div>
             </form>
           </main>
@@ -278,22 +493,22 @@ Thank you!`;
               <div className="bg-[#183f29] p-5 text-white sm:p-6">
                 <div className="flex items-center gap-3">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#c9e78c]"><Tractor size={23} aria-hidden="true" /></div>
-                  <div><h2 className="text-lg font-bold">Farm Visit Charges</h2><p className="mt-1 text-xs text-[#d0e2d2]">Distance-based pricing</p></div>
+                  <div><h2 className="text-lg font-bold">{t.charges}</h2><p className="mt-1 text-xs text-[#d0e2d2]">{t.pricing}</p></div>
                 </div>
               </div>
               <div className="p-5 sm:p-6">
                 <div className="space-y-1">
-                  {VISIT_OPTIONS.map((option) => (
+                  {visitOptions.map((option) => (
                     <div key={option.value} className={`flex items-center justify-between gap-2 rounded-xl px-3 py-3 text-sm ${form.distance === option.value ? "bg-[#edf5e9] text-[#225f38]" : "text-[#566b5a]"}`}>
                       <span className="flex min-w-0 items-center gap-2 font-medium">{form.distance === option.value && <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />}{option.label}</span>
-                      <span className="shrink-0 text-right font-bold text-[#244631]">{option.price}</span>
+                      <span className="max-w-[48%] shrink-0 break-words text-right font-bold text-[#244631]">{option.price}</span>
                     </div>
                   ))}
                 </div>
                 <div className="mt-5 border-t border-dashed border-[#dce5d9] pt-5" aria-live="polite">
-                  <p className="text-xs font-medium text-[#607363]">Estimated Visit Charges</p>
+                  <p className="text-xs font-medium text-[#607363]">{t.estimate}</p>
                   <p className="mt-1 text-3xl font-bold tracking-tight text-[#1e6438]">{selectedVisit.price}</p>
-                  <p className="mt-3 text-xs leading-relaxed text-[#657568]">For distances above 20 km, our team will confirm the final charges before the visit.</p>
+                  <p className="mt-3 text-xs leading-relaxed text-[#657568]">{t.finalCharges}</p>
                 </div>
               </div>
             </div>
@@ -301,13 +516,13 @@ Thank you!`;
             <div className="rounded-[24px] border border-[#e0e7dc] bg-white p-5 sm:p-6">
               <div className="flex items-start gap-3">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#edf5e9] text-[#267443]"><Sprout size={22} aria-hidden="true" /></div>
-                <div><h3 className="font-bold text-[#203c29]">Need Assistance?</h3><p className="mt-1 text-sm leading-relaxed text-[#657568]">Have questions about your farm visit? We're here to help.</p></div>
+                <div><h3 className="font-bold text-[#203c29]">{t.help}</h3><p className="mt-1 text-sm leading-relaxed text-[#657568]">{t.helpDesc}</p></div>
               </div>
               <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener noreferrer" className="mt-5 flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#c8ddc5] bg-[#f4f8f1] px-4 py-3 text-sm font-semibold text-[#226b3b] transition-colors hover:bg-[#e6f1e3] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-600/20">
-                <Phone size={17} aria-hidden="true" /> Contact Us <ArrowRight size={16} aria-hidden="true" />
+                <Phone size={17} aria-hidden="true" /> {t.contact} <ArrowRight size={16} aria-hidden="true" />
               </a>
             </div>
-            <p className="flex items-center justify-center gap-2 px-2 text-center text-xs font-medium text-[#657568]"><MapPin size={15} aria-hidden="true" /> Vijay Agro Agency · Natepute</p>
+            <p className="flex items-center justify-center gap-2 px-2 text-center text-xs font-medium text-[#657568]"><MapPin size={15} aria-hidden="true" /> {t.brandPlace}</p>
           </aside>
         </div>
       </div>
