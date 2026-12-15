@@ -13,6 +13,7 @@ import Gallery from "./pages/Gallery";
 import Contact from "./pages/Contact";
 import Product from "./pages/Product.jsx";
 import Agency from "./pages/Agency.jsx";
+import BookFarmVisit from "./pages/BookFarmVisit";
 
 function App() {
   return (
@@ -34,6 +35,7 @@ function App() {
           <Route path="/agency" element={<Agency />} />
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/book-farm-visit" element={<BookFarmVisit />} />
         </Routes>
 
         {/* Footer */}
