@@ -4,6 +4,7 @@ import { LanguageProvider } from "./context/LanguageContext";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ScrollToTop from "./components/ScrollToTop";
+import FarmVisitPopup from "./components/FarmVisitPopup";
 
 // Pages
 import Home from "./pages/Home.jsx";
@@ -19,7 +20,6 @@ function App() {
   return (
     <LanguageProvider>
       <BrowserRouter>
-
         {/* Scroll to top on route change */}
         <ScrollToTop />
 
@@ -40,7 +40,7 @@ function App() {
 
         {/* Footer */}
         <Footer />
-
+        <FarmVisitPopup />
       </BrowserRouter>
     </LanguageProvider>
   );
