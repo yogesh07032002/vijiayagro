@@ -56,9 +56,9 @@ const links = [
   {
     path: "/book-farm-visit",
     name: {
-      en: "Book Farm Visit",
-      mr: "शेतभेट बुक करा",
-      hi: "खेत भ्रमण बुक करें",
+      en: "Plot Visit",
+      mr: "प्रत्यक्ष प्लॉट विजिट",
+      hi: "प्रत्यक्ष प्लॉट विजिट",
     },
   },
   {
