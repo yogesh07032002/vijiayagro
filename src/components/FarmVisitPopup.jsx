@@ -233,9 +233,23 @@ function FormField({ label, icon: Icon, ...props }) {
 }
 
 export default function FarmVisitPopup() {
-  const { language } = useContext(LanguageContext);
-  const lang = CONTENT[language] ? language : "en";
+  const languageContext = useContext(LanguageContext) || {};
+  const contextLanguage = languageContext.language || "en";
+  const setContextLanguage = languageContext.setLanguage;
+
+  // Popup madhun language change karta yavi mhanun local state
+  const [selectedLanguage, setSelectedLanguage] = useState(
+    CONTENT[contextLanguage] ? contextLanguage : "en"
+  );
+
+  const lang = CONTENT[selectedLanguage] ? selectedLanguage : "en";
   const t = CONTENT[lang];
+
+  const handleLanguageChange = (e) => {
+    const nextLanguage = e.target.value;
+    setSelectedLanguage(nextLanguage);
+    setContextLanguage?.(nextLanguage);
+  };
 
   const [isOpen, setIsOpen] = useState(false);
   const [form, setForm] = useState(INITIAL_FORM);
@@ -444,6 +458,24 @@ ${t.thanks}`;
           >
             <X size={20} />
           </button>
+        </div>
+
+        {/* Language Selector */}
+        <div className="flex items-center justify-between gap-3 border-b border-green-100 bg-[#f5f8f3] px-5 py-3 sm:px-7">
+          <label htmlFor="farm-popup-language" className="text-sm font-semibold text-[#294132]">
+            {lang === "mr" ? "भाषा निवडा" : lang === "hi" ? "भाषा चुनें" : "Choose Language"}
+          </label>
+
+          <select
+            id="farm-popup-language"
+            value={lang}
+            onChange={handleLanguageChange}
+            className="rounded-lg border border-green-200 bg-white px-3 py-2 text-sm font-semibold text-[#244631] outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-600/10"
+          >
+            <option value="en">English</option>
+            <option value="mr">मराठी</option>
+            <option value="hi">हिंदी</option>
+          </select>
         </div>
 
         {/* Form */}
