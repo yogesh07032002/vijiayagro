@@ -1,10 +1,11 @@
+
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { LanguageProvider } from "./context/LanguageContext";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ScrollToTop from "./components/ScrollToTop";
-import FarmVisitPopup from "./components/FarmVisitPopup";
+import FarmVisitAnnouncement from "./components/FarmVisitAnnouncement";
 
 // Pages
 import Home from "./pages/Home.jsx";
@@ -20,13 +21,10 @@ function App() {
   return (
     <LanguageProvider>
       <BrowserRouter>
-        {/* Scroll to top on route change */}
         <ScrollToTop />
 
-        {/* Navbar */}
         <Navbar />
 
-        {/* Routes */}
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
@@ -38,9 +36,10 @@ function App() {
           <Route path="/book-farm-visit" element={<BookFarmVisit />} />
         </Routes>
 
-        {/* Footer */}
         <Footer />
-        <FarmVisitPopup />
+
+        {/* Animated Farm Visit Message Popup */}
+        <FarmVisitAnnouncement />
       </BrowserRouter>
     </LanguageProvider>
   );
