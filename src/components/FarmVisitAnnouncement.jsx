@@ -7,18 +7,18 @@ import { LanguageContext } from "../context/LanguageContext";
 
 const messages = {
   en: {
-    tag: "SPECIAL FARM VISIT",
-    title: "Book Your Farm Visit!",
+    tag: "SPECIAL PLOT VISIT",
+    title: "Book Your Plot Visit!",
     button: "Book Now",
   },
   mr: {
-    tag: "विशेष शेतभेट",
-    title: "प्रत्यक्ष शेतभेट बुक करा!",
+    tag: "प्रत्यक्ष प्लॉट व्हिजिट",
+    title: "प्रत्यक्ष प्लॉट व्हिजिट बुक करा!",
     button: "आता बुक करा",
   },
   hi: {
-    tag: "विशेष फार्म विजिट",
-    title: "अपनी फार्म विजिट बुक करें!",
+    tag: "प्रत्यक्ष प्लॉट विजिट",
+    title: "अपनी प्लॉट विजिट बुक करें!",
     button: "अभी बुक करें",
   },
 };
